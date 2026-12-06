@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulados ENEM - ENEMPro</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .simulado-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .sim-card { padding: 1rem; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg); text-decoration: none; color: var(--text-color); display: block; }
+        .sim-card.active { border: 2px solid #3b82f6; }
+        .sim-badge { font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(59, 130, 246, 0.2); color: #60a5fa; display: inline-block; margin-bottom: 0.5rem; }
+        .enem-question { padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); margin-bottom: 1.5rem; }
+        .texto-apoio { background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--border-color); padding: 1rem; margin: 1rem 0; font-size: 0.95rem; line-height: 1.6; white-space: pre-line;}
+        .questao-img { max-width: 100%; max-height: 320px; border-radius: 8px; margin: 1rem 0; display: block; }
+        .alt-label { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 0.5rem; cursor: pointer; }
+        .alt-label:hover { background: rgba(255, 255, 255, 0.04); }
+        .gabarito-final { margin-top: 2rem; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); background: var(--card-bg); }
+        .gab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.5rem; margin-top: 1rem; }
+        .gab-item { padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; text-align: center; font-weight: bold; }
+    </style>
+</head>
+<body class="subject-theme-exam">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <a href="/" class="brand-link"><h2>ENEM<span>Pro</span></h2></a>
+            <button class="close-btn" id="closeMenu">&times;</button>
+        </div>
+        <nav class="main-nav">
+            <a href="/simulados" class="nav-link active" data-subject="exam">Simulados</a>
+            <a href="/cronograma" class="nav-link" data-subject="schedule">Cronograma</a>
+            <hr style="border-color: var(--border-color); margin: 1rem 0;">
+            <a href="/matematica" class="nav-link" data-subject="math">Matemática</a>
+            <a href="/biologia" class="nav-link" data-subject="nature">Biologia</a>
+            <a href="/quimica" class="nav-link" data-subject="nature">Química</a>
+            <a href="/fisica" class="nav-link" data-subject="nature">Física</a>
+            <a href="/historia" class="nav-link" data-subject="human">História</a>
+            <a href="/geografia" class="nav-link" data-subject="human">Geografia</a>
+            <a href="/filosofia" class="nav-link" data-subject="human">Filosofia/Sociologia</a>
+            <a href="/linguagens" class="nav-link" data-subject="lang">Linguagens</a>
+            <a href="/redacao" class="nav-link" data-subject="lang">Redação</a>
+            <hr style="border-color: var(--border-color); margin: 1rem 0;">
+            <% if (usuario) { %>
+                <a href="/logout" class="nav-link">Sair (<%= usuario.nome %>)</a>
+            <% } else { %>
+                <a href="/login" class="nav-link">Entrar / Cadastrar</a>
+            <% } %>
+        </nav>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="top-header">
+            <button class="menu-toggle" id="openMenu"><span class="hamburger"></span></button>
+            <div class="breadcrumb">Provas Oficiais ENEM</div>
+        </header>
+
+        <main class="content-area">
+            <header class="page-header">
+                <h1>Simulados ENEM</h1>
+                <p>Escolha entre provas completas (180 questões divididas em Dia 1 e Dia 2) ou simulados por área do conhecimento (45 questões).</p>
+            </header>
+
+            <!-- Seletor de Cadernos / Áreas -->
+            <div class="simulado-selector">
+                <% simulados.forEach(sim => { %>
+                    <a href="/simulados?simulado=<%= sim.id %>" class="sim-card <%= simuladoAtual && simuladoAtual.id === sim.id ? 'active' : '' %>">
+                        <span class="sim-badge"><%= sim.tipo %></span>
+                        <h3><%= sim.titulo %></h3>
+                        <small style="opacity: 0.75;"><%= sim.area %></small>
+                    </a>
+                <% }) %>
+            </div>
+
+            <!-- Abas: Responder Prova vs. Gerenciar Questões e Cadernos (CRUD) -->
+            <nav class="tabs-nav">
+                <button class="tab-btn <%= !questaoEditando ? 'active' : '' %>" data-target="tab-prova">
+                    Caderno Selecionado (<%= questoes.length %> questões)
+                </button>
+                <% if (usuario) { %>
+                    <button class="tab-btn <%= questaoEditando ? 'active' : '' %>" data-target="tab-crud">
+                        <%= questaoEditando ? 'Editar Questão #' + questaoEditando.numero : 'Cadastrar Questão / Caderno' %>
+                    </button>
+                <% } %>
+            </nav>
+
+            <div class="tab-content-area">
+                <!-- =========================================
+                     ABA 1: QUESTÕES DO SIMULADO + GABARITO FINAL
+                     ========================================= -->
+                <div id="tab-prova" class="tab-pane <%= !questaoEditando ? 'active' : '' %>">
+                    <% if (simuladoAtual) { %>
+                        <div style="margin-bottom: 1.5rem;">
+                            <h2><%= simuladoAtual.titulo %></h2>
+                            <p><strong>Formato:</strong> <%= simuladoAtual.tipo %> • <strong>Caderno:</strong> <%= simuladoAtual.caderno %> (<%= simuladoAtual.ano %>)</p>
+                        </div>
+                    <% } %>
+
+                    <% if (questoes.length === 0) { %>
+                        <div class="example-box">
+                            Este caderno ainda não possui questões cadastradas. Faça login e utilize a aba <strong>"Cadastrar Questão / Caderno"</strong> para adicionar questões do ENEM.
+                        </div>
+                    <% } else { %>
+                        <% questoes.forEach(q => { %>
+                            <div class="enem-question">
+                                <div class="question-header">
+                                    <span class="question-number">Questão <%= q.numero %></span>
+                                    <span class="question-source"><%= simuladoAtual.caderno %> • <%= simuladoAtual.ano %></span>
+                                </div>
+
+                                <!-- Texto de Apoio -->
+                                <div class="texto-apoio">
+                                    <%= q.texto_apoio %>
+                                </div>
+
+                                <!-- Imagem Opcional -->
+                                <% if (q.imagem_url) { %>
+                                    <img src="<%= q.imagem_url %>" alt="Imagem de apoio da questão <%= q.numero %>" class="questao-img">
+                                <% } %>
+
+                                <!-- Comando da Questão -->
+                                <p style="font-weight: 600; margin: 1rem 0;"><%= q.comando %></p>
+
+                                <!-- Alternativas A a E -->
+                                <div>
+                                    <% ['A', 'B', 'C', 'D', 'E'].forEach(letra => {
+                                        const textoAlt = q['alternativa_' + letra.toLowerCase()];
+                                    %>
+                                        <label class="alt-label">
+                                            <input type="radio" name="resp_<%= q.id %>" value="<%= letra %>">
+                                            <span><strong><%= letra %>)</strong> <%= textoAlt %></span>
+                                        </label>
+                                    <% }) %>
+                                </div>
+
+                                <!-- Botões Editar / Excluir Questão (CRUD para usuário autenticado) -->
+                                <% if (usuario) { %>
+                                    <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color); display: flex; gap: 0.75rem;">
+                                        <a href="/simulados/editar/<%= q.id %>" class="btn-secondary" style="text-decoration: none; font-size: 0.8rem;">Editar Questão</a>
+                                        <form action="/simulados/<%= q.id %>?_method=DELETE" method="POST" style="margin: 0;">
+                                            <button type="submit" class="btn-secondary" style="font-size: 0.8rem; color: #ef4444; border-color: #ef4444;">Excluir Questão</button>
+                                        </form>
+                                    </div>
+                                <% } %>
+                            </div>
+                        <% }) %>
+
+                        <!-- Botão para revelar apenas o Gabarito no final do simulado -->
+                        <button type="button" class="btn-primary" onclick="document.getElementById('gabaritoOficial').style.display = 'block';">
+                            Finalizar Simulado e Exibir Gabarito
+                        </button>
+
+                        <div id="gabaritoOficial" class="gabarito-final" style="display: none;">
+                            <h3>Gabarito Oficial — <%= simuladoAtual.titulo %></h3>
+                            <div class="gab-grid">
+                                <% questoes.forEach(q => { %>
+                                    <div class="gab-item">
+                                        Questão <%= q.numero %>: <span style="color: #10b981;"><%= q.gabarito %></span>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+
+                <!-- =========================================
+                     ABA 2: FORMULÁRIOS HTML DE CRUD (QUESTÕES E CADERNOS)
+                     ========================================= -->
+                <% if (usuario) { %>
+                    <div id="tab-crud" class="tab-pane <%= questaoEditando ? 'active' : '' %>">
+                        <!-- Formulário de Questão -->
+                        <div class="article-content" style="margin-bottom: 2.5rem;">
+                            <h2><%= questaoEditando ? 'Editar Questão #' + questaoEditando.numero : 'Cadastrar Nova Questão do ENEM' %></h2>
+                            <form action="<%= questaoEditando ? '/simulados/' + questaoEditando.id + '?_method=PUT' : '/simulados' %>" method="POST" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                                
+                                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+                                    <div>
+                                        <label>Caderno / Simulado</label>
+                                        <select name="simulado_id" required style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                            <% simulados.forEach(s => { %>
+                                                <option value="<%= s.id %>" <%= (questaoEditando ? questaoEditando.simulado_id : simuladoAtual?.id) === s.id ? 'selected' : '' %>>
+                                                    <%= s.titulo %> (<%= s.tipo %>)
+                                                </option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label>Número da Questão (1 a 180)</label>
+                                        <input type="number" name="numero" min="1" max="180" value="<%= questaoEditando ? questaoEditando.numero : (questoes.length + 1) %>" required style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label>Texto de Apoio</label>
+                                    <textarea name="texto_apoio" rows="4" required placeholder="Cole aqui o texto-base, citação ou situação-problema da questão do ENEM..." style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);"><%= questaoEditando ? questaoEditando.texto_apoio : '' %></textarea>
+                                </div>
+
+                                <div>
+                                    <label>URL da Imagem de Apoio (Opcional)</label>
+                                    <input type="text" name="imagem_url" value="<%= questaoEditando && questaoEditando.imagem_url ? questaoEditando.imagem_url : '' %>" placeholder="Deixe em branco se a questão não tiver imagem" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                </div>
+
+                                <div>
+                                    <label>Comando da Questão (Pergunta)</label>
+                                    <textarea name="comando" rows="2" required placeholder="Ex: A partir da leitura do texto, infere-se que..." style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);"><%= questaoEditando ? questaoEditando.comando : '' %></textarea>
+                                </div>
+
+                                <input type="text" name="alternativa_a" value="<%= questaoEditando ? questaoEditando.alternativa_a : '' %>" placeholder="Alternativa A" required style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                <input type="text" name="alternativa_b" value="<%= questaoEditando ? questaoEditando.alternativa_b : '' %>" placeholder="Alternativa B" required style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                <input type="text" name="alternativa_c" value="<%= questaoEditando ? questaoEditando.alternativa_c : '' %>" placeholder="Alternativa C" required style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                <input type="text" name="alternativa_d" value="<%= questaoEditando ? questaoEditando.alternativa_d : '' %>" placeholder="Alternativa D" required style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                <input type="text" name="alternativa_e" value="<%= questaoEditando ? questaoEditando.alternativa_e : '' %>" placeholder="Alternativa E" required style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+
+                                <div>
+                                    <label>Gabarito Oficial</label>
+                                    <select name="gabarito" required style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                        <% ['A', 'B', 'C', 'D', 'E'].forEach(letra => { %>
+                                            <option value="<%= letra %>" <%= questaoEditando?.gabarito === letra ? 'selected' : '' %>>Alternativa <%= letra %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div style="display: flex; gap: 1rem;">
+                                    <button type="submit" class="btn-primary"><%= questaoEditando ? 'Salvar Alterações' : 'Cadastrar Questão' %></button>
+                                    <% if (questaoEditando) { %>
+                                        <a href="/simulados?simulado=<%= questaoEditando.simulado_id %>" class="btn-secondary" style="text-decoration: none;">Cancelar</a>
+                                    <% } %>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Formulário para criar um novo Caderno de Simulado -->
+                        <% if (!questaoEditando) { %>
+                            <div class="article-content" style="padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+                                <h3>Criar Novo Caderno de Simulado</h3>
+                                <form action="/simulados/novo-caderno" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                                    <input type="text" name="titulo" placeholder="Título (ex: ENEM 2021 - Caderno Azul - Dia 1)" required style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                    
+                                    <select name="tipo" required style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                        <option value="Completo (Dia 1 - 90 questões)">Completo (Dia 1 - 90 questões)</option>
+                                        <option value="Completo (Dia 2 - 90 questões)">Completo (Dia 2 - 90 questões)</option>
+                                        <option value="Por Área (45 questões)">Por Área (45 questões)</option>
+                                    </select>
+
+                                    <input type="text" name="area" placeholder="Área (ex: Linguagens e Humanas)" required style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                    <input type="number" name="ano" placeholder="Ano (ex: 2021)" required style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                    <input type="text" name="caderno" placeholder="Cor do Caderno (ex: Azul)" required style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+
+                                    <button type="submit" class="btn-secondary">Criar Caderno</button>
+                                </form>
+                            </div>
+                        <% } %>
+                    </div>
+                <% } %>
+            </div>
+        </main>
+    </div>
+    <script src="/js/script.js"></script>
+</body>
+</html>

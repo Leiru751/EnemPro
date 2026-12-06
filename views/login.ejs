@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login e Cadastro - ENEMPro</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="subject-theme-exam">
+    <div style="max-width: 900px; margin: 3rem auto; padding: 1.5rem;">
+        <header class="page-header" style="text-align: center; margin-bottom: 2rem;">
+            <a href="/" style="text-decoration: none; color: inherit;">
+                <h1>ENEM<span>Pro</span></h1>
+            </a>
+            <p>Acesse sua conta para personalizar seu cronograma mensal e gerenciar simulados.</p>
+        </header>
+
+        <% if (erro) { %>
+            <div class="example-box" style="border-left-color: #ef4444; color: #ef4444; margin-bottom: 1.5rem;">
+                <%= erro %>
+            </div>
+        <% } %>
+
+        <% if (sucesso) { %>
+            <div class="example-box" style="border-left-color: #10b981; color: #10b981; margin-bottom: 1.5rem;">
+                <%= sucesso %>
+            </div>
+        <% } %>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+            <!-- Formulário de Login -->
+            <div class="article-content" style="padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                <h2>Entrar</h2>
+                <form action="/login" method="POST" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                    <div>
+                        <label>E-mail</label>
+                        <input type="email" name="email" required placeholder="aluno@email.com" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                    </div>
+                    <div>
+                        <label>Senha</label>
+                        <input type="password" name="senha" required placeholder="Sua senha" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                    </div>
+                    <button type="submit" class="btn-primary">Entrar</button>
+                </form>
+            </div>
+
+            <!-- Formulário de Cadastro -->
+            <div class="article-content" style="padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                <h2>Criar Conta</h2>
+                <form action="/cadastro" method="POST" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                    <div>
+                        <label>Nome Completo</label>
+                        <input type="text" name="nome" required placeholder="Seu nome" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                    </div>
+                    <div>
+                        <label>E-mail</label>
+                        <input type="email" name="email" required placeholder="aluno@email.com" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                    </div>
+                    <div>
+                        <label>Senha</label>
+                        <input type="password" name="senha" required placeholder="Crie uma senha" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                    </div>
+                    <button type="submit" class="btn-secondary">Cadastrar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

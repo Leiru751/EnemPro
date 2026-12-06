@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Início - ENEMPro</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .welcome-card {
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            line-height: 1.7;
+            margin-bottom: 2rem;
+        }
+        .welcome-card p {
+            margin-bottom: 1.1rem;
+        }
+        .welcome-list {
+            list-style: none;
+            padding: 0;
+            margin: 1.25rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+        .welcome-list li {
+            padding: 0.9rem 1.1rem;
+            border-left: 3px solid #3b82f6;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 0 8px 8px 0;
+        }
+        .welcome-footer {
+            margin-top: 1.25rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="subject-theme-exam">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <a href="/" class="brand-link"><h2>ENEM<span>Pro</span></h2></a>
+            <button class="close-btn" id="closeMenu">&times;</button>
+        </div>
+        <nav class="main-nav">
+            <a href="/simulados" class="nav-link" data-subject="exam">Simulados</a>
+            <a href="/cronograma" class="nav-link" data-subject="schedule">Cronograma</a>
+            <hr style="border-color: var(--border-color); margin: 1rem 0;">
+            <a href="/matematica" class="nav-link" data-subject="math">Matemática</a>
+            <a href="/biologia" class="nav-link" data-subject="nature">Biologia</a>
+            <a href="/quimica" class="nav-link" data-subject="nature">Química</a>
+            <a href="/fisica" class="nav-link" data-subject="nature">Física</a>
+            <a href="/historia" class="nav-link" data-subject="human">História</a>
+            <a href="/geografia" class="nav-link" data-subject="human">Geografia</a>
+            <a href="/filosofia" class="nav-link" data-subject="human">Filosofia/Sociologia</a>
+            <a href="/linguagens" class="nav-link" data-subject="lang">Linguagens</a>
+            <a href="/redacao" class="nav-link" data-subject="lang">Redação</a>
+            <hr style="border-color: var(--border-color); margin: 1rem 0;">
+            <% if (usuario) { %>
+                <a href="/logout" class="nav-link">Sair (<%= usuario.nome %>)</a>
+            <% } %>
+        </nav>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="top-header">
+            <button class="menu-toggle" id="openMenu"><span class="hamburger"></span></button>
+            <div class="breadcrumb">Início / Apresentação da Plataforma</div>
+        </header>
+
+        <main class="content-area">
+            <header class="page-header">
+                <h1>Bem-vindo ao ENEMPro: sua preparação direcionada para o ENEM</h1>
+            </header>
+
+            <section class="article-content welcome-card">
+                <p>
+                    O <strong>ENEMPro</strong> é um Trabalho de Conclusão de Curso (TCC) desenvolvido por um estudante do 4º ano do curso técnico integrado em Informática do <strong>IFRN – Campus Ipanguaçu</strong>. A plataforma foi criada com o propósito de democratizar o acesso ao ensino, oferecendo uma ferramenta totalmente gratuita para estudantes do ensino médio que não possuem condições financeiras de arcar com os altos preços dos cursinhos preparatórios particulares.
+                </p>
+
+                <p>
+                    Para otimizar a sua rotina de preparação, todo o conteúdo do site tem como foco principal os <strong>assuntos que mais caem no ENEM</strong>, selecionados a partir de dados e levantamentos retirados dos portais <strong>Aprova Total</strong>, <strong>Professor Ferretto</strong> e <strong>Toda Matéria</strong>. Confira como funciona cada aba da plataforma:
+                </p>
+
+                <ul class="welcome-list">
+                    <li>
+                        <strong>Matérias:</strong> Selecione a disciplina e o assunto específico que deseja estudar. Em cada tópico, você terá acesso a três recursos fundamentais: um <strong>resumo</strong> objetivo sobre o conteúdo, <strong>questões</strong> para praticar o que aprendeu e <strong>flashcards</strong> para agilizar suas revisões.
+                    </li>
+                    <li>
+                        <strong>Simulados:</strong> Treine na prática para o dia da prova oficial. Nesta seção, você pode testar seus conhecimentos, gerenciar melhor o seu tempo de resolução e avaliar o seu desempenho para o exame.
+                    </li>
+                    <li>
+                        <strong>Redação:</strong> Um espaço que serve <strong>apenas e unicamente como base</strong> para a sua produção textual. O objetivo desta aba é mostrar com clareza o que é cobrado pela banca avaliadora e alertar sobre os principais erros que você não pode cometer.
+                    </li>
+                    <li>
+                        <strong>Cronograma:</strong> Uma sugestão de organização que também funciona <strong>apenas como base</strong> para os seus estudos, planejada pensando em uma rotina de <strong>2 horas diárias</strong>. Você tem total liberdade para seguir esse modelo ou não, podendo adaptá-lo e fazer as alterações que julgar necessárias de acordo com a sua rotina e preferências.
+                    </li>
+                </ul>
+
+                <p class="welcome-footer">
+                    Escolha uma das opções no menu, organize sua meta do dia e bons estudos!
+                </p>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/js/script.js"></script>
+</body>
+</html>

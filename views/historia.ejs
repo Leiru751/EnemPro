@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>História - ENEMPro</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="subject-theme-human">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <a href="/home" class="brand-link">
+                <h2>ENEM<span>Pro</span></h2>
+            </a>
+            <button class="close-btn" id="closeMenu">&times;</button>
+        </div>
+          <nav class="main-nav">
+    <a href="/simulados" class="nav-link" data-subject="exam">Simulados</a>
+    <a href="/cronograma" class="nav-link" data-subject="schedule">Cronograma</a>
+    <hr style="border-color: var(--border-color); margin: 1rem 0;">
+    <a href="/matematica" class="nav-link" data-subject="math">Matemática</a>
+    <a href="/biologia" class="nav-link" data-subject="nature">Biologia</a>
+    <a href="/quimica" class="nav-link" data-subject="nature">Química</a>
+    <a href="/fisica" class="nav-link" data-subject="nature">Física</a>
+    <a href="/historia" class="nav-link" data-subject="human">História</a>
+    <a href="/geografia" class="nav-link" data-subject="human">Geografia</a>
+    <a href="/filosofia" class="nav-link" data-subject="human">Filosofia/Sociologia</a>
+    <a href="/linguagens" class="nav-link" data-subject="lang">Linguagens</a>
+    <a href="/redacao" class="nav-link" data-subject="lang">Redação</a>
+    <hr style="border-color: var(--border-color); margin: 1rem 0;">
+    <% if (usuario) { %>
+        <a href="/perfil" class="nav-link">Meu Perfil (<%= usuario.nome %>)</a>
+        <a href="/logout" class="nav-link">Sair</a>
+    <% } else { %>
+        <a href="/login" class="nav-link">Entrar / Cadastrar</a>
+    <% } %>
+</nav>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="top-header">
+            <button class="menu-toggle" id="openMenu">
+                <span class="hamburger"></span>
+            </button>
+            <div class="breadcrumb">Ciências Humanas</div>
+        </header>
+        <main class="content-area">
+            <header class="page-header">
+                <h1>Trilha de História</h1>
+            </header>
+            <div class="topic-grid">
+               <a href="/brasil-colonia" class="topic-card">
+                    <h3>Brasil Colônia</h3>
+                </a>
+                <a href="/brasil_imperio" class="topic-card">
+                     <h3>Brasil Império (1822–1889)</h3>
+                </a>
+                
+                
+
+            </div>
+        </main>
+    </div>
+    <script src="/js/script.js"></script>
+</body>
+</html>

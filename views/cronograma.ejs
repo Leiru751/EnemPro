@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronograma Mensal - ENEMPro</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .month-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .month-btn { padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); text-decoration: none; color: var(--text-color); font-size: 0.9rem; }
+        .month-btn.active { background: var(--accent-color, #3b82f6); color: #fff; border-color: transparent; font-weight: bold; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.6rem; }
+        .calendar-weekday { text-align: center; font-weight: bold; padding: 0.5rem; font-size: 0.85rem; opacity: 0.8; }
+        .calendar-day { min-height: 135px; border: 1px solid var(--border-color); border-radius: 10px; padding: 0.6rem; background: var(--card-bg); display: flex; flex-direction: column; justify-content: space-between; }
+        .calendar-day.empty { background: transparent; border: 1px dashed var(--border-color); opacity: 0.3; }
+        .day-header { font-weight: bold; font-size: 0.95rem; margin-bottom: 0.4rem; display: flex; justify-content: space-between; }
+        .study-tag { background: rgba(59, 130, 246, 0.15); border-left: 3px solid #3b82f6; padding: 0.35rem 0.5rem; border-radius: 4px; font-size: 0.78rem; margin-bottom: 0.4rem; }
+        .study-actions { display: flex; gap: 0.4rem; margin-top: 0.3rem; }
+        .mini-btn { font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border-color); background: transparent; color: var(--text-color); cursor: pointer; text-decoration: none; }
+        @media (max-width: 900px) { .calendar-grid { grid-template-columns: repeat(2, 1fr); } .calendar-weekday { display: none; } }
+    </style>
+</head>
+<body class="subject-theme-schedule">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <a href="/" class="brand-link"><h2>ENEM<span>Pro</span></h2></a>
+            <button class="close-btn" id="closeMenu">&times;</button>
+        </div>
+        <nav class="main-nav">
+            <a href="/simulados" class="nav-link" data-subject="exam">Simulados</a>
+            <a href="/cronograma" class="nav-link active" data-subject="schedule">Cronograma</a>
+            <hr style="border-color: var(--border-color); margin: 1rem 0;">
+            <a href="/matematica" class="nav-link" data-subject="math">Matemática</a>
+            <a href="/biologia" class="nav-link" data-subject="nature">Biologia</a>
+            <a href="/quimica" class="nav-link" data-subject="nature">Química</a>
+            <a href="/fisica" class="nav-link" data-subject="nature">Física</a>
+            <a href="/historia" class="nav-link" data-subject="human">História</a>
+            <a href="/geografia" class="nav-link" data-subject="human">Geografia</a>
+            <a href="/filosofia" class="nav-link" data-subject="human">Filosofia/Sociologia</a>
+            <a href="/linguagens" class="nav-link" data-subject="lang">Linguagens</a>
+            <a href="/redacao" class="nav-link" data-subject="lang">Redação</a>
+            <hr style="border-color: var(--border-color); margin: 1rem 0;">
+            <a href="/logout" class="nav-link">Sair (<%= usuario.nome %>)</a>
+        </nav>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="top-header">
+            <button class="menu-toggle" id="openMenu"><span class="hamburger"></span></button>
+            <div class="breadcrumb">Planejamento Anual (Janeiro a Novembro)</div>
+        </header>
+
+        <main class="content-area">
+            <header class="page-header">
+                <h1>Cronograma Mensal — <%= usuario.nome %></h1>
+                <p>Planejamento completo de Janeiro até a 2ª semana de Novembro. Personalize adicionando, alterando ou removendo matérias em qualquer dia.</p>
+            </header>
+
+            <% const nomesMeses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro']; %>
+            <div class="month-nav">
+                <% nomesMeses.forEach((nome, idx) => { const m = idx + 1; %>
+                    <a href="/cronograma?mes=<%= m %>" class="month-btn <%= mes === m ? 'active' : '' %>"><%= nome %></a>
+                <% }) %>
+            </div>
+
+            <div class="article-content" style="margin-bottom: 2rem; padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 10px;">
+                <h3><%= itemEditando ? 'Alterar Estudo do Dia ' + itemEditando.data : 'Adicionar Matéria/Assunto a um Dia' %></h3>
+                <form action="<%= itemEditando ? '/cronograma/' + itemEditando.id + '?_method=PUT' : '/cronograma' %>" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-top: 0.75rem;">
+                    
+                    <input type="date" name="data" min="2026-01-01" max="2026-11-14" value="<%= itemEditando ? itemEditando.data : `2026-${String(mes).padStart(2, '0')}-01` %>" required style="padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+
+                    <input type="text" name="materia" value="<%= itemEditando ? itemEditando.materia : '' %>" placeholder="Matéria (ex: Física)" required style="padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+
+                    <input type="text" name="assunto" value="<%= itemEditando ? itemEditando.assunto : '' %>" placeholder="Assunto (ex: Termologia)" required style="padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button type="submit" class="btn-primary"><%= itemEditando ? 'Salvar Alteração' : 'Adicionar ao Dia' %></button>
+                        <% if (itemEditando) { %>
+                            <a href="/cronograma?mes=<%= mes %>" class="btn-secondary" style="text-decoration: none;">Cancelar</a>
+                        <% } %>
+                    </div>
+                </form>
+            </div>
+
+            <h2><%= nomesMeses[mes - 1] %> de <%= ano %> <%= mes === 11 ? '(Até a 2ª semana — Pré-ENEM)' : '' %></h2>
+            <%
+                const primeiroDiaSemana = new Date(ano, mes - 1, 1).getDay();
+                const totalDiasMes = new Date(ano, mes, 0).getDate();
+                const limiteDia = (mes === 11) ? 14 : totalDiasMes;
+            %>
+
+            <div class="calendar-grid" style="margin-top: 1rem;">
+                <div class="calendar-weekday">Dom</div>
+                <div class="calendar-weekday">Seg</div>
+                <div class="calendar-weekday">Ter</div>
+                <div class="calendar-weekday">Qua</div>
+                <div class="calendar-weekday">Qui</div>
+                <div class="calendar-weekday">Sex</div>
+                <div class="calendar-weekday">Sáb</div>
+
+                <% for (let v = 0; v < primeiroDiaSemana; v++) { %>
+                    <div class="calendar-day empty"></div>
+                <% } %>
+
+                <% for (let dia = 1; dia <= limiteDia; dia++) {
+                    const dataAtual = `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+                    const estudosDoDia = itens.filter(i => i.data === dataAtual);
+                %>
+                    <div class="calendar-day">
+                        <div>
+                            <div class="day-header">
+                                <span>Dia <%= dia %></span>
+                            </div>
+
+                            <% if (estudosDoDia.length === 0) { %>
+                                <span style="font-size: 0.75rem; opacity: 0.5;">Dia livre</span>
+                            <% } %>
+
+                            <% estudosDoDia.forEach(estudo => { %>
+                                <div class="study-tag">
+                                    <strong><%= estudo.materia %></strong><br>
+                                    <span><%= estudo.assunto %></span>
+                                    <div class="study-actions">
+                                        <a href="/cronograma?mes=<%= mes %>&editar=<%= estudo.id %>" class="mini-btn">Editar</a>
+                                        <form action="/cronograma/<%= estudo.id %>?_method=DELETE" method="POST" style="margin: 0;">
+                                            <button type="submit" class="mini-btn" style="color: #ef4444;">Remover</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            <% }) %>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </main>
+    </div>
+    <script src="/js/script.js"></script>
+</body>
+</html>
