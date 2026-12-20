@@ -11,13 +11,17 @@
         .sim-card.active { border: 2px solid #3b82f6; }
         .sim-badge { font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(59, 130, 246, 0.2); color: #60a5fa; display: inline-block; margin-bottom: 0.5rem; }
         .enem-question { padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); margin-bottom: 1.5rem; }
-        .texto-apoio { background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--border-color); padding: 1rem; margin: 1rem 0; font-size: 0.95rem; line-height: 1.6; white-space: pre-line;}
-        .questao-img { max-width: 100%; max-height: 320px; border-radius: 8px; margin: 1rem 0; display: block; }
+        .texto-apoio { background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--border-color); padding: 1rem; margin: 1rem 0; font-size: 0.95rem; line-height: 1.6; white-space: pre-line; }
+        .questao-imagens { display: flex; flex-direction: column; gap: 0.75rem; margin: 1rem 0; }
+        .questao-img { max-width: 100%; height: auto; border-radius: 8px; margin: 0 auto; display: block; }
         .alt-label { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 0.5rem; cursor: pointer; }
         .alt-label:hover { background: rgba(255, 255, 255, 0.04); }
         .gabarito-final { margin-top: 2rem; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); background: var(--card-bg); }
-        .gab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.5rem; margin-top: 1rem; }
-        .gab-item { padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; text-align: center; font-weight: bold; }
+        .gab-resumo { margin-top: 0.5rem; font-size: 1rem; }
+        .gab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.5rem; margin-top: 1rem; }
+        .gab-item { padding: 0.6rem 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; text-align: center; font-weight: bold; }
+        .gab-correta { border-color: #10b981; background: rgba(16, 185, 129, 0.12); }
+        .gab-errada { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); }
     </style>
 </head>
 <body class="subject-theme-exam">
@@ -58,7 +62,7 @@
         <main class="content-area">
             <header class="page-header">
                 <h1>Simulados ENEM</h1>
-                <p>Escolha entre provas completas (180 questões divididas em Dia 1 e Dia 2) ou simulados por área do conhecimento (45 questões).</p>
+                <p>Escolha entre provas completas (Dia 1 com 85 questões — sem Língua Estrangeira — e Dia 2 com 90 questões) ou simulados por área do conhecimento (45 questões).</p>
             </header>
 
             <!-- Seletor de Cadernos / Áreas -->
@@ -104,18 +108,25 @@
                         <% questoes.forEach(q => { %>
                             <div class="enem-question">
                                 <div class="question-header">
-                                    <span class="question-number">Questão <%= q.numero %></span>
+                                    <span class="question-number">Questão <%= String(q.numero).padStart(2, '0') %></span>
                                     <span class="question-source"><%= simuladoAtual.caderno %> • <%= simuladoAtual.ano %></span>
                                 </div>
 
                                 <!-- Texto de Apoio -->
-                                <div class="texto-apoio">
-                                    <%= q.texto_apoio %>
-                                </div>
+                                <% if (q.texto_apoio && q.texto_apoio.trim()) { %>
+                                    <div class="texto-apoio"><%= q.texto_apoio %></div>
+                                <% } %>
 
-                                <!-- Imagem Opcional -->
+                                <!-- Imagem(ns) Opcional(is) — suporta múltiplos caminhos separados por vírgula -->
                                 <% if (q.imagem_url) { %>
-                                    <img src="<%= q.imagem_url %>" alt="Imagem de apoio da questão <%= q.numero %>" class="questao-img">
+                                    <div class="questao-imagens">
+                                        <% q.imagem_url.split(',').forEach(url => {
+                                            const src = url.trim();
+                                            if (src) { %>
+                                                <img src="<%= src %>" alt="Imagem de apoio da questão <%= q.numero %>" class="questao-img" loading="lazy">
+                                        <%  }
+                                        }) %>
+                                    </div>
                                 <% } %>
 
                                 <!-- Comando da Questão -->
@@ -145,17 +156,19 @@
                             </div>
                         <% }) %>
 
-                        <!-- Botão para revelar apenas o Gabarito no final do simulado -->
-                        <button type="button" class="btn-primary" onclick="document.getElementById('gabaritoOficial').style.display = 'block';">
+                        <!-- Botão para corrigir e exibir o Gabarito no final do simulado -->
+                        <button type="button" class="btn-primary" onclick="finalizarSimulado()">
                             Finalizar Simulado e Exibir Gabarito
                         </button>
 
                         <div id="gabaritoOficial" class="gabarito-final" style="display: none;">
                             <h3>Gabarito Oficial — <%= simuladoAtual.titulo %></h3>
+                            <p id="resumoResultado" class="gab-resumo"></p>
                             <div class="gab-grid">
                                 <% questoes.forEach(q => { %>
-                                    <div class="gab-item">
-                                        Questão <%= q.numero %>: <span style="color: #10b981;"><%= q.gabarito %></span>
+                                    <div class="gab-item" data-qid="<%= q.id %>" data-gabarito="<%= q.gabarito %>">
+                                        Questão <%= String(q.numero).padStart(2, '0') %>: <span style="color: #10b981;"><%= q.gabarito %></span>
+                                        <small class="gab-status" style="display: block; font-weight: normal; font-size: 0.75rem; margin-top: 0.25rem;"></small>
                                     </div>
                                 <% }) %>
                             </div>
@@ -166,7 +179,11 @@
                 <!-- =========================================
                      ABA 2: FORMULÁRIOS HTML DE CRUD (QUESTÕES E CADERNOS)
                      ========================================= -->
-                <% if (usuario) { %>
+                <% if (usuario) {
+                    const proximoNumero = questoes.length > 0
+                        ? Math.min(180, Math.max(...questoes.map(q => Number(q.numero))) + 1)
+                        : 1;
+                %>
                     <div id="tab-crud" class="tab-pane <%= questaoEditando ? 'active' : '' %>">
                         <!-- Formulário de Questão -->
                         <div class="article-content" style="margin-bottom: 2.5rem;">
@@ -178,7 +195,7 @@
                                         <label>Caderno / Simulado</label>
                                         <select name="simulado_id" required style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
                                             <% simulados.forEach(s => { %>
-                                                <option value="<%= s.id %>" <%= (questaoEditando ? questaoEditando.simulado_id : simuladoAtual?.id) === s.id ? 'selected' : '' %>>
+                                                <option value="<%= s.id %>" <%= Number(questaoEditando ? questaoEditando.simulado_id : simuladoAtual?.id) === Number(s.id) ? 'selected' : '' %>>
                                                     <%= s.titulo %> (<%= s.tipo %>)
                                                 </option>
                                             <% }) %>
@@ -186,7 +203,7 @@
                                     </div>
                                     <div>
                                         <label>Número da Questão (1 a 180)</label>
-                                        <input type="number" name="numero" min="1" max="180" value="<%= questaoEditando ? questaoEditando.numero : (questoes.length + 1) %>" required style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                        <input type="number" name="numero" min="1" max="180" value="<%= questaoEditando ? questaoEditando.numero : proximoNumero %>" required style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
                                     </div>
                                 </div>
 
@@ -196,8 +213,8 @@
                                 </div>
 
                                 <div>
-                                    <label>URL da Imagem de Apoio (Opcional)</label>
-                                    <input type="text" name="imagem_url" value="<%= questaoEditando && questaoEditando.imagem_url ? questaoEditando.imagem_url : '' %>" placeholder="Deixe em branco se a questão não tiver imagem" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
+                                    <label>URL da Imagem de Apoio (Opcional — separe por vírgula se houver mais de uma)</label>
+                                    <input type="text" name="imagem_url" value="<%= questaoEditando && questaoEditando.imagem_url ? questaoEditando.imagem_url : '' %>" placeholder="Ex: /img/simulados/2024-dia2/q91-1.png,/img/simulados/2024-dia2/q91-2.png" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
                                 </div>
 
                                 <div>
@@ -237,7 +254,7 @@
                                     <input type="text" name="titulo" placeholder="Título (ex: ENEM 2021 - Caderno Azul - Dia 1)" required style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
                                     
                                     <select name="tipo" required style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color);">
-                                        <option value="Completo (Dia 1 - 90 questões)">Completo (Dia 1 - 90 questões)</option>
+                                        <option value="Completo (Dia 1 - 85 questões)">Completo (Dia 1 - 85 questões)</option>
                                         <option value="Completo (Dia 2 - 90 questões)">Completo (Dia 2 - 90 questões)</option>
                                         <option value="Por Área (45 questões)">Por Área (45 questões)</option>
                                     </select>
@@ -255,6 +272,51 @@
             </div>
         </main>
     </div>
+
+    <script>
+        function finalizarSimulado() {
+            const itens = document.querySelectorAll('#gabaritoOficial .gab-item');
+            let acertos = 0;
+            let respondidas = 0;
+            const total = itens.length;
+
+            itens.forEach(item => {
+                const qid = item.dataset.qid;
+                const gabarito = item.dataset.gabarito;
+                const marcada = document.querySelector(`input[name="resp_${qid}"]:checked`);
+                const statusEl = item.querySelector('.gab-status');
+
+                item.classList.remove('gab-correta', 'gab-errada');
+
+                if (!marcada) {
+                    statusEl.textContent = 'Em branco';
+                    statusEl.style.color = '#9ca3af';
+                } else {
+                    respondidas++;
+                    if (marcada.value === gabarito) {
+                        acertos++;
+                        item.classList.add('gab-correta');
+                        statusEl.textContent = `Você marcou ${marcada.value} ✓`;
+                        statusEl.style.color = '#10b981';
+                    } else {
+                        item.classList.add('gab-errada');
+                        statusEl.textContent = `Você marcou ${marcada.value} ✗`;
+                        statusEl.style.color = '#ef4444';
+                    }
+                }
+            });
+
+            const pct = total > 0 ? ((acertos / total) * 100).toFixed(1) : '0.0';
+            const resumo = document.getElementById('resumoResultado');
+            if (resumo) {
+                resumo.innerHTML = `Você acertou <strong>${acertos} de ${total}</strong> questões (${pct}%) • Respondidas: ${respondidas}/${total}.`;
+            }
+
+            const boxGabarito = document.getElementById('gabaritoOficial');
+            boxGabarito.style.display = 'block';
+            boxGabarito.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
     <script src="/js/script.js"></script>
 </body>
 </html>
